@@ -11,7 +11,7 @@ arrancar() {
   local zims=("$CARPETA_ZIM"/*.zim)
   [ ${#zims[@]} -gt 0 ] || { error "No hay archivos .zim en $CARPETA_ZIM"; return 1; }
   paso "Cargando ${#zims[@]} archivo(s) ZIM"
-  en_fondo kiwix-serve --address=127.0.0.1 --port="$PUERTO" "${zims[@]}"
+  en_fondo kiwix-serve --skipInvalid --address=127.0.0.1 --port="$PUERTO" "${zims[@]}"
 }
 
 source "$HOME/lanzador/comun.sh"
