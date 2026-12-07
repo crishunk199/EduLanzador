@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block titulo %}{{ info.nombre }}{% endblock %}
+{% block encabezado %}{{ info.icono }} {{ info.nombre }}{% endblock %}
+{% block cabeza %}<link rel="stylesheet" href="/static/juegos.css">{% endblock %}
+{% block acciones %}
+<a class="boton gris" href="/">← Juegos</a>
+{% if sets %}
+<select id="conjunto" style="width:auto;max-width:340px">
+  {% for s in sets %}<option value="{{ loop.index0 }}" {{ 'selected' if loop.index0 == sel }}>{{ s.titulo }}</option>{% endfor %}
+</select>
+{% endif %}
+{% endblock %}
+{% block contenido %}
+{% if sets %}
+<div id="juego"></div>
+{% else %}
+<div class="vacio">Todavía no hay contenido para este juego.
+  {% if es_docente %}<br><br><a class="boton" href="/editar/{{ juego }}">✏️ Agregar contenido</a>{% endif %}
+</div>
+{% endif %}
+{% endblock %}
+{% block scripts %}
+<script>window.SETS = {{ sets|tojson }};</script>
+<script src="/static/comun.js"></script>
+<script src="/static/{{ juego }}.js"></script>
+{% endblock %}

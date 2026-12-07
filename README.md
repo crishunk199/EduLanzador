@@ -1,47 +1,90 @@
 # EduLanzador
 
-App Android para tablet que lanza scripts de Termux y abre sistemas locales del aula
-(enciclopedia Kiwix, biblioteca digital, juegos pedagógicos Flask, votaciones) sin internet.
+App Android para tablet que enciende y abre **sistemas locales del aula** que funcionan sin internet
+y que los alumnos pueden usar desde su celular en la misma red (Wi-Fi o punto de acceso de la tablet).
 
-## Cómo funciona
-1. Tocas una tarjeta → la app manda `bash ~/lanzador/<script>.sh start` a Termux (intent RUN_COMMAND).
-2. El script ejecuta los pasos de lanzamiento y deja el servidor en segundo plano.
-3. La app revisa `http://127.0.0.1:PUERTO` cada segundo; cuando responde, lo abre a pantalla completa.
-4. 🟢/⚪ muestra qué sistemas están encendidos. Mantén presionada una tarjeta para: ver pasos en Termux,
-   abrir en el navegador, detener, editar o eliminar.
+| Tarjeta | Sistema | Puerto | Contenido |
+|---|---|---|---|
+| 📚 Enciclopedia | Kiwix (Wikipedia, Vikidia, Wikilibros…) | 8080 | `~/zim/*.zim` |
+| 📖 Biblioteca | Categorías por carpeta, buscador, subir archivos | 8090 | `~/biblioteca/` |
+| 🎲 Juegos pedagógicos | Ruleta, memorama, preguntas, línea del tiempo | 5000 | `~/datos/juegos/` |
+| 🗳️ Votaciones | Votación en vivo con código QR | 5001 | `~/datos/votaciones/` |
+
+**Regla general:** los alumnos solo ven y usan; editar contenido, subir archivos y administrar votaciones
+solo se puede desde la tablet.
+
+## Estructura
+
+```
+EduLanzador/
+├── app/                      App Android (Kotlin) — se compila sola con GitHub Actions → Releases
+├── sistemas/                 Los sistemas web (Flask)
+│   ├── comun/                Estilo, plantilla base y utilidades compartidas
+│   ├── biblioteca/
+│   ├── juegos/               (ejemplos/ = contenido inicial: náhuatl, tablas, Independencia…)
+│   └── votaciones/
+└── termux/lanzador/          Scripts que la app manda a Termux (~/lanzador apunta aquí)
+    ├── comun.sh              start | stop | restart | status | log para todos
+    ├── kiwix.sh biblioteca.sh juegos.sh votaciones.sh
+    ├── instalar.sh actualizar.sh estado.sh detener-todo.sh
+    ├── descargar-zim.sh + buscar-zim.py   catálogo de Kiwix en español
+    └── plantilla.sh          para agregar tus propios sistemas
+```
+
+Fuera del repo (nunca se borra al actualizar):
+
+```
+~/zim/           enciclopedias .zim
+~/biblioteca/    libros y archivos
+~/datos/         contenido de juegos y votaciones
+~/mis-sistemas/  tus scripts propios (EduEsquema, etc.)
+~/.edulanzador/  config.sh, registros (logs) y PIDs
+```
 
 ## Instalación
-### A) Compilar el APK
-1. Sube esta carpeta a un repo nuevo en GitHub (p. ej. `Crishunk199/EduLanzador`).
-2. Pestaña **Actions** → "Compilar APK" → al terminar descarga el artifact `EduLanzador-apk`.
-3. Instala `app-debug.apk` en la tablet.
 
-### B) Preparar Termux (una vez)
+1. Instala el APK desde **Releases**.
+2. En Termux (solo la primera vez):
+   ```bash
+   pkg install -y git
+   git clone https://github.com/crishunk199/EduLanzador ~/EduLanzador
+   bash ~/EduLanzador/termux/lanzador/instalar.sh
+   ```
+   Si ya lo tenías clonado: `cd ~/EduLanzador && git pull && bash termux/lanzador/instalar.sh`
+3. Ajustes → Apps → EduLanzador → Permisos → **Ejecutar comandos en Termux** → Permitir.
+4. MatePad: Ajustes → Batería → Inicio de apps → Termux → **Administrar manualmente** (activar todo).
+
+Después, todo se hace desde la app: **⚙ Sistema → Instalar / actualizar todo**.
+
+## Usar con los alumnos
+
+1. Activa el **punto de acceso** de la tablet (o conéctense todos al mismo Wi-Fi).
+2. En la app: **⚙ Sistema → Direcciones para los alumnos** (o mantén presionada una tarjeta).
+3. Los alumnos escriben esa dirección en el navegador de su cel. En Votaciones pueden escanear el QR.
+
+Para que solo funcione en la tablet: en `~/.edulanzador/config.sh` pon `COMPARTIR_EN_RED=no`.
+
+## Editar contenido de los juegos
+
+Abre Juegos → **✏️ Editar contenido** (solo desde la tablet). Formatos:
+
+- **Ruleta:** un elemento por renglón.
+- **Memorama:** `palabra = pareja` por renglón.
+- **Preguntas:** pregunta, opciones (la correcta con `*`), renglón en blanco entre preguntas.
+- **Línea del tiempo:** `1810 | Grito de Dolores` por renglón.
+
+## Agregar otro sistema (por ejemplo, EduEsquema)
+
 ```bash
-mkdir -p ~/lanzador
-# copia el contenido de termux/lanzador/ a ~/lanzador  (p. ej. desde Descargas con termux-setup-storage)
-cp ~/storage/downloads/lanzador/*.sh ~/lanzador/
-bash ~/lanzador/instalar.sh
+mkdir -p ~/mis-sistemas
+cp ~/lanzador/plantilla.sh ~/mis-sistemas/eduesquema.sh
+nano ~/mis-sistemas/eduesquema.sh      # NOMBRE, PUERTO, PROYECTO
 ```
-Luego: **Ajustes → Apps → EduLanzador → Permisos → "Ejecutar comandos en Termux" → Permitir**.
+En la app: **＋ Agregar** → script `/data/data/com.termux/files/home/mis-sistemas/eduesquema.sh`,
+URL `http://127.0.0.1:PUERTO`.
 
-En la MatePad: **Ajustes → Batería → Inicio de apps → Termux → Administrar manualmente** (activar todo),
-para que el sistema no cierre los servidores.
+## Problemas comunes
 
-### C) Contenido
-- Enciclopedia: descarga `.zim` de https://library.kiwix.org (Wikipedia en español, Vikidia, Wikilibros…) → `~/zim`
-- Biblioteca: PDFs/EPUB en `~/biblioteca` (con subcarpetas)
-- Juegos / votaciones: edita `PROYECTO=` en `juegos.sh` y `votaciones.sh`
-
-## Agregar otro sistema
-```bash
-cp ~/lanzador/plantilla.sh ~/lanzador/misistema.sh
-nano ~/lanzador/misistema.sh   # NOMBRE, PUERTO y pasos dentro de arrancar()
-```
-En la app: **＋ Agregar** → script `misistema.sh`, URL `http://127.0.0.1:PUERTO`.
-
-Cada script acepta: `start | stop | restart | status | log`. Registros en `~/lanzador/logs/`.
-
-## Sin compilar nada (alternativa rápida)
-Termux:Widget pone los scripts de `~/.shortcuts/` como accesos en la pantalla de inicio:
-`ln -s ~/lanzador/kiwix.sh ~/.shortcuts/Enciclopedia` (no muestra estado ni abre la página sola).
+- **Una tarjeta no enciende:** mantén presionada → *Iniciar viendo los pasos*.
+- **Registros:** `tail ~/.edulanzador/logs/<sistema>.log`
+- **Ver qué está encendido:** `bash ~/lanzador/estado.sh`

@@ -34,6 +34,7 @@ class MainActivity : AppCompatActivity() {
     private val estados = mutableMapOf<String, Estado>()
     private val etiquetas = mutableMapOf<String, TextView>()
     private lateinit var grid: GridLayout
+    private lateinit var etiquetaRed: TextView
 
     private val hilos = Executors.newFixedThreadPool(4)
     private val ui = Handler(Looper.getMainLooper())
@@ -42,6 +43,7 @@ class MainActivity : AppCompatActivity() {
     private val sondeo = object : Runnable {
         override fun run() {
             revisarTodos()
+            actualizarRed()
             ui.postDelayed(this, 4000)
         }
     }
@@ -81,19 +83,20 @@ class MainActivity : AppCompatActivity() {
             setTypeface(typeface, Typeface.BOLD)
             setTextColor(Color.WHITE)
         }
-        val sub = TextView(this).apply {
-            text = "Sistemas locales del aula · sin internet"
+        etiquetaRed = TextView(this).apply {
             textSize = 14f
             setTextColor(Color.parseColor("#9FC5B8"))
         }
         val textos = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            addView(titulo); addView(sub)
+            addView(titulo); addView(etiquetaRed)
         }
         barra.addView(textos, LinearLayout.LayoutParams(0, -2, 1f))
         barra.addView(boton("⏹ Detener todo", "#5A2D2D") { detenerTodo() })
         barra.addView(View(this), LinearLayout.LayoutParams(px(10), 1))
         barra.addView(boton("＋ Agregar", "#E8A33D") { editar(null) })
+        barra.addView(View(this), LinearLayout.LayoutParams(px(10), 1))
+        barra.addView(boton("⚙ Sistema", "#21403A") { menuSistema() })
         raiz.addView(barra)
 
         grid = GridLayout(this)
@@ -235,13 +238,67 @@ class MainActivity : AppCompatActivity() {
         toast("Deteniendo todos los sistemas")
     }
 
+    private fun actualizarRed() {
+        hilos.execute {
+            val ip = Termux.ipRed()
+            ui.post {
+                etiquetaRed.text = if (ip != null)
+                    "Sistemas del aula · 📡 Alumnos en la red: $ip"
+                else "Sistemas del aula · sin internet (sin red para alumnos)"
+            }
+        }
+    }
+
+    private fun menuSistema() {
+        val items = arrayOf(
+            "🛠 Instalar / actualizar todo (Termux)",
+            "⬇ Descargar enciclopedias (Kiwix)",
+            "📡 Direcciones para los alumnos",
+            "🔁 Restaurar tarjetas originales",
+            "❓ Ayuda de configuración"
+        )
+        AlertDialog.Builder(this).setTitle("⚙ Sistema")
+            .setItems(items) { _, i ->
+                when (i) {
+                    0 -> if (listoParaTermux()) try {
+                        Termux.comando(this, Termux.INSTALAR)
+                    } catch (e: Exception) { ayudaConfiguracion(e.message ?: "") }
+                    1 -> if (listoParaTermux()) try {
+                        Termux.ejecutar(this, "descargar-zim.sh", "", visible = true)
+                    } catch (e: Exception) { ayudaConfiguracion(e.message ?: "") }
+                    2 -> direcciones()
+                    3 -> {
+                        servicios = Almacen.restaurar(this, servicios)
+                        dibujarTarjetas(); toast("Tarjetas restauradas")
+                    }
+                    4 -> ayudaConfiguracion("Pasos para que todo funcione:")
+                }
+            }.show()
+    }
+
+    private fun direcciones() {
+        val ip = Termux.ipRed()
+        val texto = if (ip == null) {
+            "La tablet no está conectada a ninguna red.\n\nActiva el Wi-Fi o el punto de acceso " +
+                "(Ajustes → Conexiones → Punto de acceso) y pide a los alumnos que se conecten."
+        } else {
+            "Con el cel conectado a la misma red Wi-Fi o al punto de acceso de la tablet, " +
+                "los alumnos escriben en el navegador:\n\n" +
+                servicios.joinToString("\n\n") { "${it.emoji} ${it.nombre}\n${Termux.urlParaAlumnos(it.url)}" } +
+                "\n\nSolo desde la tablet se puede editar o administrar."
+        }
+        AlertDialog.Builder(this).setTitle("📡 Direcciones para alumnos")
+            .setMessage(texto).setPositiveButton("OK", null).show()
+    }
+
     private fun opciones(s: Servicio) {
         val items = arrayOf(
             "▶ Iniciar viendo los pasos (Termux)",
             "🌐 Abrir en el navegador",
             "⏹ Detener",
             "✏️ Editar",
-            "🗑 Eliminar"
+            "🗑 Eliminar",
+            "📡 Dirección para los alumnos"
         )
         AlertDialog.Builder(this).setTitle("${s.emoji} ${s.nombre}")
             .setItems(items) { _, i ->
@@ -252,6 +309,11 @@ class MainActivity : AppCompatActivity() {
                     } catch (e: Exception) { toast("No hay navegador") }
                     2 -> detener(s)
                     3 -> editar(s)
+                    5 -> AlertDialog.Builder(this).setTitle("📡 ${s.nombre}")
+                        .setMessage(Termux.urlParaAlumnos(s.url)?.let {
+                            "Los alumnos (en la misma red) entran a:\n\n$it"
+                        } ?: "La tablet no está conectada a ninguna red Wi-Fi ni punto de acceso.")
+                        .setPositiveButton("OK", null).show()
                     4 -> AlertDialog.Builder(this).setMessage("¿Eliminar ${s.nombre}?")
                         .setPositiveButton("Eliminar") { _, _ ->
                             servicios.remove(s); Almacen.guardar(this, servicios); dibujarTarjetas()
@@ -337,7 +399,9 @@ class MainActivity : AppCompatActivity() {
 
     private fun ayudaConfiguracion(motivo: String) {
         AlertDialog.Builder(this).setTitle("Configurar Termux")
-            .setMessage("$motivo\n\n1. En Termux ejecuta una vez:\n   bash ~/lanzador/instalar.sh\n\n" +
+            .setMessage("$motivo\n\n1. En Termux ejecuta una vez:\n" +
+                "   bash ~/EduLanzador/termux/lanzador/instalar.sh\n" +
+                "   (después puedes usar ⚙ Sistema → Instalar / actualizar)\n\n" +
                 "2. Ajustes de Android → Apps → EduLanzador → Permisos → " +
                 "\"Ejecutar comandos en Termux\" → Permitir.\n\n" +
                 "3. En la MatePad: Ajustes → Batería → Inicio de apps → Termux → " +

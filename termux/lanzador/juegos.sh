@@ -1,19 +1,13 @@
 #!/data/data/com.termux/files/usr/bin/bash
-# Juegos pedagógicos (tu app Flask, p. ej. EduEsquema: ruleta, líneas del tiempo, mapas mentales)
-# ⚠ Cambia PROYECTO y APP a donde tengas tu proyecto.
+# 🎲 Juegos pedagógicos: ruleta, memorama, preguntas y línea del tiempo. Datos en ~/datos/juegos
 NOMBRE="juegos"
 PUERTO=5000
-PROYECTO="$HOME/proyectos/eduesquema"
-APP="app.py"
 
 arrancar() {
-  [ -d "$PROYECTO" ] || { error "No existe $PROYECTO (edita juegos.sh)"; return 1; }
-  cd "$PROYECTO" || return 1
-  # Paso opcional: activar entorno virtual si existe
-  [ -f venv/bin/activate ] && { paso "Activando venv"; source venv/bin/activate; }
-  paso "Arrancando Flask en el puerto $PUERTO"
-  en_fondo python -m flask --app "$APP" run --host=127.0.0.1 --port="$PUERTO"
+  [ -f "$SISTEMAS/juegos/app.py" ] || { error "No encuentro $SISTEMAS/juegos (corre actualizar.sh)"; return 1; }
+  python -c "import flask" 2>/dev/null || { error "Falta Flask: pip install flask"; return 1; }
+  en_fondo python "$SISTEMAS/juegos/app.py"
 }
 
-source "$HOME/lanzador/comun.sh"
+source "$(dirname "$(readlink -f "$0")")/comun.sh"
 despachar "$@"

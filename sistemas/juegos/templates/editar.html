@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block encabezado %}✏️ {{ info.icono }} {{ info.nombre }}{% endblock %}
+{% block acciones %}<a class="boton gris" href="/">← Juegos</a>{% endblock %}
+{% block contenido %}
+<div class="aviso" style="margin-bottom:18px">
+  <b>Formato:</b> {{ info.ayuda }}
+  <pre style="margin:8px 0 0;white-space:pre-wrap">{{ info.ejemplo }}</pre>
+</div>
+
+{% for s in sets %}
+<form class="caja" method="post">
+  <input type="hidden" name="i" value="{{ loop.index0 }}">
+  <input type="text" name="titulo" value="{{ s.titulo }}" style="font-weight:700;margin-bottom:10px">
+  <textarea name="texto">{{ s.texto }}</textarea>
+  <div class="fila" style="margin-top:10px">
+    <button name="accion" value="guardar">💾 Guardar</button>
+    <a class="boton ambar" href="/jugar/{{ juego }}?set={{ loop.index0 }}">▶ Probar</a>
+    <span style="flex:1"></span>
+    <button class="rojo" name="accion" value="borrar" onclick="return confirm('¿Borrar este conjunto?')">🗑 Borrar</button>
+  </div>
+</form>
+{% endfor %}
+
+<form class="caja" method="post">
+  <h3 style="margin-top:0">➕ Nuevo conjunto</h3>
+  <input type="text" name="titulo" placeholder="Título (ej. Sílabas con M)" style="margin-bottom:10px">
+  <textarea name="texto" placeholder="{{ info.ejemplo }}"></textarea>
+  <button name="accion" value="nuevo" style="margin-top:10px">➕ Agregar</button>
+</form>
+{% endblock %}

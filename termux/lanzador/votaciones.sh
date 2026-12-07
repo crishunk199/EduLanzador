@@ -1,16 +1,14 @@
 #!/data/data/com.termux/files/usr/bin/bash
-# Sistema de votaciones del grupo (Flask). Cambia PROYECTO/APP a tu ruta real.
+# 🗳️ Votaciones en vivo: los alumnos votan desde su cel. Datos en ~/datos/votaciones
 NOMBRE="votaciones"
 PUERTO=5001
-PROYECTO="$HOME/proyectos/votaciones"
-APP="app.py"
 
 arrancar() {
-  [ -d "$PROYECTO" ] || { error "No existe $PROYECTO (edita votaciones.sh)"; return 1; }
-  cd "$PROYECTO" || return 1
-  [ -f venv/bin/activate ] && source venv/bin/activate
-  en_fondo python -m flask --app "$APP" run --host=127.0.0.1 --port="$PUERTO"
+  EDU_HOST="0.0.0.0"   # siempre en red: los alumnos votan desde su cel
+  [ -f "$SISTEMAS/votaciones/app.py" ] || { error "No encuentro $SISTEMAS/votaciones (corre actualizar.sh)"; return 1; }
+  python -c "import flask" 2>/dev/null || { error "Falta Flask: pip install flask"; return 1; }
+  en_fondo python "$SISTEMAS/votaciones/app.py"
 }
 
-source "$HOME/lanzador/comun.sh"
+source "$(dirname "$(readlink -f "$0")")/comun.sh"
 despachar "$@"

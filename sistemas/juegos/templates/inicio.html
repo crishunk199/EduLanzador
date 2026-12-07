@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block contenido %}
+<div class="rejilla">
+  {% for clave, j in juegos.items() %}
+  <div class="tarjeta">
+    <a href="/jugar/{{ clave }}" style="color:inherit;display:block">
+      <div class="icono">{{ j.icono }}</div>
+      <div class="titulo">{{ j.nombre }}</div>
+      <div class="detalle">{{ j.descripcion }}</div>
+      <div class="detalle">{{ resumen[clave] }} conjunto{{ '' if resumen[clave] == 1 else 's' }}</div>
+    </a>
+    {% if es_docente %}
+    <a class="boton gris" href="/editar/{{ clave }}" style="margin-top:12px;padding:8px 14px">✏️ Editar contenido</a>
+    {% endif %}
+  </div>
+  {% endfor %}
+</div>
+{% if es_docente %}
+<p class="ayuda" style="margin-top:24px">
+  Los alumnos pueden jugar desde su celular en la misma red entrando a la dirección de arriba.
+  Solo desde la tablet se pueden editar los contenidos.
+</p>
+{% endif %}
+{% endblock %}

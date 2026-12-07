@@ -1,0 +1,12 @@
+{
+  "sets": [
+    {
+      "titulo": "Lista del grupo (edítala)",
+      "texto": "Ana\nBeto\nCarla\nDiego\nElena\nFer\nGaby\nHugo\nIrma\nJuan"
+    },
+    {
+      "titulo": "¿Qué vamos a hacer?",
+      "texto": "Leer en voz alta\nDibujar lo aprendido\nInventar una pregunta\nExplicar a un compañero\nHacer una mímica\nEscribir una oración"
+    }
+  ]
+}

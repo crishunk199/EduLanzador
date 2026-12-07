@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block acciones %}
+<form action="/buscar" style="flex:2;min-width:220px">
+  <input type="search" name="q" placeholder="🔎 Buscar libro, tema o archivo…">
+</form>
+{% endblock %}
+{% block contenido %}
+<div class="migas">
+  <a href="/">🏠 Inicio</a>
+  {% for m in migas %} › <a href="/ver/{{ m.rel|urlencode }}">{{ m.nombre }}</a>{% endfor %}
+</div>
+
+{% if carpetas %}
+<h2>{% if rel %}Carpetas{% else %}Categorías{% endif %}</h2>
+<div class="rejilla">
+  {% for c in carpetas %}
+  <a class="tarjeta" href="/ver/{{ c.rel|urlencode }}">
+    <div class="icono">📁</div>
+    <div class="titulo">{{ c.nombre }}</div>
+    <div class="detalle">{{ c.cuantos }} archivo{{ '' if c.cuantos == 1 else 's' }}</div>
+  </a>
+  {% endfor %}
+</div>
+{% endif %}
+
+{% if archivos %}
+<h2>Archivos</h2>
+<div class="rejilla">
+  {% for a in archivos %}
+  <div class="tarjeta">
+    <a href="/archivo/{{ a.rel|urlencode }}" style="color:inherit">
+      <div class="icono">{{ a.icono }}</div>
+      <div class="titulo">{{ a.nombre }}</div>
+    </a>
+    <div class="detalle">{{ a.tam }} · <a href="/archivo/{{ a.rel|urlencode }}?descargar=1">Descargar</a></div>
+    {% if es_docente %}
+    <form method="post" action="/borrar" onsubmit="return confirm('¿Mandar a la papelera?')">
+      <input type="hidden" name="rel" value="{{ a.rel }}">
+      <button class="gris" style="padding:4px 10px;font-size:.8rem;margin-top:8px">🗑 Quitar</button>
+    </form>
+    {% endif %}
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+{% if not carpetas and not archivos %}
+<div class="vacio">
+  <div style="font-size:4rem">📚</div>
+  Esta carpeta está vacía.
+  {% if es_docente %}<br>Sube archivos abajo o cópialos a <code>~/biblioteca</code> desde Termux.{% endif %}
+</div>
+{% endif %}
+
+{% if recientes %}
+<h2>Agregados recientemente</h2>
+<div class="rejilla">
+  {% for a in recientes %}
+  <a class="tarjeta" href="/archivo/{{ a.rel|urlencode }}">
+    <div class="icono">{{ a.icono }}</div>
+    <div class="titulo">{{ a.nombre }}</div>
+  </a>
+  {% endfor %}
+</div>
+{% endif %}
+
+{% if es_docente %}
+<h2>Administrar (solo desde la tablet)</h2>
+<div class="caja">
+  <form method="post" action="/subir" enctype="multipart/form-data" class="fila">
+    <input type="hidden" name="rel" value="{{ rel }}">
+    <input type="file" name="archivos" multiple style="flex:1">
+    <button>⬆ Subir aquí</button>
+  </form>
+  <form method="post" action="/carpeta" class="fila" style="margin-top:12px">
+    <input type="hidden" name="rel" value="{{ rel }}">
+    <input type="text" name="nombre" placeholder="Nombre de la nueva carpeta" style="flex:1">
+    <button class="ambar">📁 Crear carpeta</button>
+  </form>
+</div>
+{% endif %}
+{% endblock %}

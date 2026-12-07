@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}{{ sistema }}{% endblock %}</title>
+  <link rel="stylesheet" href="/comun/estilo.css">
+  {% block cabeza %}{% endblock %}
+</head>
+<body>
+  <header class="barra">
+    <h1>{% block encabezado %}{{ sistema }}{% endblock %}</h1>
+    {% block acciones %}{% endblock %}
+    {% if es_docente %}<span class="red">📡 Alumnos: <b>{{ url_red }}</b></span>{% endif %}
+  </header>
+  <main>
+    {% block contenido %}{% endblock %}
+  </main>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

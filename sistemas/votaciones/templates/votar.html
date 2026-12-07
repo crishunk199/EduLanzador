@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block cabeza %}
+<style>
+  .voto { display: block; width: 100%; font-size: 1.4rem; padding: 22px; margin-bottom: 14px; text-align: left; }
+  .centro { text-align: center; font-size: 1.4rem; padding: 40px 10px; }
+</style>
+{% endblock %}
+{% block contenido %}
+{% if mensaje %}<div class="caja centro">{{ mensaje }}</div>{% endif %}
+
+{% if not actual %}
+  <div class="centro">⏳ Espera a que tu maestra o maestro inicie una votación…</div>
+{% elif ya_voto %}
+  {% if not mensaje %}<div class="caja centro">✅ Ya votaste en esta pregunta.</div>{% endif %}
+  <div class="centro ayuda">Cuando haya una pregunta nueva aparecerá aquí sola.</div>
+{% elif not actual.abierta %}
+  <div class="centro">■ La votación «{{ actual.pregunta }}» ya se cerró.</div>
+{% else %}
+  <h2 style="font-size:1.8rem">{{ actual.pregunta }}</h2>
+  <form method="post" action="/votar">
+    <input type="hidden" name="id" value="{{ actual.id }}">
+    {% for o in actual.opciones %}
+    <button class="voto {{ ['', 'ambar', '', 'gris'][loop.index0 % 4] }}" name="opcion" value="{{ loop.index0 }}">{{ o }}</button>
+    {% endfor %}
+  </form>
+{% endif %}
+{% endblock %}
+{% block scripts %}
+<script>
+// Recarga sola cuando el docente crea otra pregunta o abre/cierra la votación
+const ID = {{ (actual.id if actual else none)|tojson }}, ABIERTA = {{ (actual.abierta if actual else false)|tojson }};
+setInterval(async () => {
+  try {
+    const d = await (await fetch("/api/estado")).json();
+    if (d.id !== ID || (d.id && d.abierta !== ABIERTA)) location.href = "/votar";
+  } catch (e) {}
+}, 3000);
+</script>
+{% endblock %}

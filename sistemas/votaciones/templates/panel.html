@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block cabeza %}
+<style>
+  .panel { display: grid; grid-template-columns: 2fr 1fr; gap: 18px; }
+  @media (max-width: 800px) { .panel { grid-template-columns: 1fr; } }
+  .barra-voto { margin: 14px 0; }
+  .barra-voto .etq { display: flex; justify-content: space-between; font-size: 1.2rem; font-weight: 600; }
+  .barra-voto .fondo { background: #0b1714; border-radius: 12px; height: 38px; overflow: hidden; margin-top: 6px; }
+  .barra-voto .lleno { height: 100%; border-radius: 12px; transition: width .6s ease; }
+  .pregunta-grande { font-size: 2rem; font-weight: 800; margin: 0 0 6px; }
+  .qr img { width: 100%; max-width: 280px; background: #fff; border-radius: 14px; padding: 8px; }
+  .estado { display: inline-block; padding: 4px 12px; border-radius: 20px; font-weight: 700; }
+  .estado.abierta { background: var(--verde); } .estado.cerrada { background: var(--rojo); }
+  #completa:fullscreen { background: var(--fondo); padding: 40px; }
+</style>
+{% endblock %}
+{% block contenido %}
+<div class="panel">
+  <div>
+    {% if actual %}
+    <div class="caja" id="completa">
+      <div class="fila" style="justify-content:space-between">
+        <span id="estado" class="estado {{ 'abierta' if actual.abierta else 'cerrada' }}">
+          {{ '● Votación abierta' if actual.abierta else '■ Votación cerrada' }}</span>
+        <span class="ayuda"><b id="total">0</b> votos</span>
+      </div>
+      <p class="pregunta-grande">{{ actual.pregunta }}</p>
+      <div id="barras"></div>
+    </div>
+    <div class="fila">
+      {% if actual.abierta %}
+      <form method="post" action="/control/cerrar"><button class="rojo">■ Cerrar votación</button></form>
+      {% else %}
+      <form method="post" action="/control/abrir"><button>● Reabrir</button></form>
+      {% endif %}
+      <form method="post" action="/control/reiniciar" onsubmit="return confirm('¿Borrar los votos de esta pregunta?')">
+        <button class="gris">↺ Reiniciar votos</button></form>
+      <button class="ambar" onclick="document.getElementById('completa').requestFullscreen()">⛶ Pantalla completa</button>
+    </div>
+    {% else %}
+    <div class="caja vacio">Crea tu primera votación aquí abajo 👇</div>
+    {% endif %}
+
+    <form class="caja" method="post" action="/crear" style="margin-top:18px">
+      <h3 style="margin-top:0">➕ Nueva votación</h3>
+      <input type="text" name="pregunta" placeholder="Pregunta (ej. ¿Qué cuento leemos mañana?)" required style="margin-bottom:10px">
+      <textarea name="opciones" placeholder="Una opción por renglón&#10;El patito feo&#10;Caperucita roja&#10;Los tres cerditos" required style="min-height:140px"></textarea>
+      <p class="ayuda">Al crear una nueva, la anterior pasa al historial.</p>
+      <button>🗳️ Iniciar votación</button>
+    </form>
+  </div>
+
+  <div>
+    <div class="caja qr" style="text-align:center">
+      <h3 style="margin-top:0">📱 Para votar</h3>
+      <img src="/qr.svg" alt="" onerror="this.remove()">
+      <p style="font-size:1.2rem;word-break:break-all"><b>{{ url_red }}/votar</b></p>
+      <p class="ayuda">Los alumnos deben estar en la misma red Wi-Fi o conectados al punto de acceso de la tablet.</p>
+    </div>
+    {% if historial %}
+    <div class="caja">
+      <h3 style="margin-top:0">🗂 Historial</h3>
+      {% for v in historial %}
+      <details style="margin-bottom:10px">
+        <summary>{{ v.pregunta }} <span class="ayuda">({{ v.creada }})</span></summary>
+        <ul>{% for o in v.opciones %}<li>{{ o }}: <b>{{ v.votos[loop.index0] }}</b></li>{% endfor %}</ul>
+      </details>
+      {% endfor %}
+      <form method="post" action="/control/limpiar-historial" onsubmit="return confirm('¿Borrar el historial?')">
+        <button class="gris" style="padding:6px 12px;font-size:.85rem">Borrar historial</button></form>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+{% if actual %}
+<script>
+const COLORES = ["#1f6f5c", "#e8a33d", "#2d5a8a", "#c4554d", "#7a4e2d", "#6b4c9a", "#3d8a6b", "#b5773a"];
+async function refrescar() {
+  try {
+    const d = await (await fetch("/api/estado")).json();
+    if (!d.id) return;
+    document.getElementById("total").textContent = d.total;
+    const max = Math.max(1, ...d.votos);
+    const cont = document.getElementById("barras");
+    cont.innerHTML = d.opciones.map((o, i) => {
+      const pct = d.total ? Math.round(100 * d.votos[i] / d.total) : 0;
+      const esc = o.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+      return `<div class="barra-voto"><div class="etq"><span>${esc}</span><span>${d.votos[i]} · ${pct}%</span></div>
+        <div class="fondo"><div class="lleno" style="width:${100 * d.votos[i] / max}%;background:${COLORES[i % COLORES.length]}"></div></div></div>`;
+    }).join("");
+  } catch (e) {}
+}
+refrescar();
+setInterval(refrescar, 1500);
+</script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,16 @@
+{
+  "sets": [
+    {
+      "titulo": "Español – náhuatl (náhuatl clásico; ajústalo a la variante de tu comunidad)",
+      "texto": "agua = atl\ncasa = calli\nflor = xóchitl\nsol = tonatiuh\nluna = metztli\ntierra = tlalli\nfuego = tletl\npiedra = tetl"
+    },
+    {
+      "titulo": "Tablas del 2 y del 3",
+      "texto": "2 × 3 = 6\n2 × 4 = 8\n2 × 5 = 10\n3 × 3 = 9\n3 × 4 = 12\n3 × 5 = 15"
+    },
+    {
+      "titulo": "Animales y su cría",
+      "texto": "vaca = becerro\ngallina = pollito\ncaballo = potro\ncabra = cabrito\nperro = cachorro\noveja = cordero"
+    }
+  ]
+}

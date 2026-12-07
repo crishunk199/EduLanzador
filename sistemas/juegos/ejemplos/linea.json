@@ -1,0 +1,12 @@
+{
+  "sets": [
+    {
+      "titulo": "Independencia de México",
+      "texto": "1810 | Grito de Dolores: inicia la lucha por la Independencia\n1811 | Fusilan a Miguel Hidalgo en Chihuahua\n1813 | Morelos presenta los Sentimientos de la Nación\n1815 | Fusilan a José María Morelos\n1821 | El Ejército Trigarante entra a la Ciudad de México: se consuma la Independencia"
+    },
+    {
+      "titulo": "Mi día en la escuela",
+      "texto": "1 | Me levanto y desayuno\n2 | Camino a la escuela\n3 | Saludo a mi maestra o maestro\n4 | Trabajamos en clase\n5 | Salimos al recreo\n6 | Regreso a casa"
+    }
+  ]
+}

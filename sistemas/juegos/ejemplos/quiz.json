@@ -1,0 +1,12 @@
+{
+  "sets": [
+    {
+      "titulo": "Partes de la planta",
+      "texto": "¿Qué parte de la planta absorbe el agua del suelo?\n*La raíz\nLa flor\nLa hoja\n\n¿Qué parte de la planta sostiene a las hojas y flores?\n*El tallo\nLa raíz\nEl fruto\n\n¿Dónde se forman las semillas?\n*En el fruto\nEn la raíz\nEn el tallo\n\n¿Qué necesitan las plantas para hacer su alimento?\n*Luz del sol, agua y aire\nSolo tierra\nSolo agua"
+    },
+    {
+      "titulo": "Sumas y restas",
+      "texto": "¿Cuánto es 15 + 7?\n*22\n21\n23\n\n¿Cuánto es 30 − 12?\n*18\n22\n12\n\n¿Cuánto es 9 + 9?\n*18\n16\n19\n\n¿Cuánto es 50 − 25?\n*25\n20\n35"
+    }
+  ]
+}

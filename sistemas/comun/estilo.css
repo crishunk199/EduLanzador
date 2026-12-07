@@ -1,0 +1,46 @@
+/* Estilo común de los sistemas EduLanzador — pensado para tablet y celulares */
+:root {
+  --fondo: #10201c;
+  --panel: #182e28;
+  --panel2: #21403a;
+  --texto: #eef6f3;
+  --suave: #9fc5b8;
+  --verde: #1f6f5c;
+  --ambar: #e8a33d;
+  --rojo: #c4554d;
+  --azul: #2d5a8a;
+  --radio: 18px;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--fondo); color: var(--texto);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 18px; }
+a { color: var(--ambar); text-decoration: none; }
+header.barra { display: flex; align-items: center; gap: 14px; padding: 14px 22px;
+  background: var(--panel); position: sticky; top: 0; z-index: 5; flex-wrap: wrap; }
+header.barra h1 { font-size: 1.4rem; margin: 0; flex: 1; }
+header.barra .red { font-size: .8rem; color: var(--suave); }
+main { padding: 22px; max-width: 1200px; margin: 0 auto; }
+.rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+.tarjeta { background: var(--panel); border-radius: var(--radio); padding: 18px; display: block;
+  color: var(--texto); transition: transform .1s; border: 2px solid transparent; }
+.tarjeta:active { transform: scale(.97); }
+.tarjeta:hover { border-color: var(--verde); }
+.tarjeta .icono { font-size: 3rem; }
+.tarjeta .titulo { font-weight: 700; font-size: 1.1rem; margin-top: 6px; word-break: break-word; }
+.tarjeta .detalle { color: var(--suave); font-size: .85rem; margin-top: 4px; }
+.boton, button { background: var(--verde); color: #fff; border: 0; border-radius: 14px;
+  padding: 12px 20px; font-size: 1rem; font-weight: 600; cursor: pointer; display: inline-block; }
+.boton.ambar, button.ambar { background: var(--ambar); color: #20160a; }
+.boton.rojo, button.rojo { background: var(--rojo); }
+.boton.gris, button.gris { background: var(--panel2); }
+input[type=text], input[type=search], textarea, select {
+  width: 100%; padding: 12px 14px; border-radius: 12px; border: 2px solid var(--panel2);
+  background: #0b1714; color: var(--texto); font-size: 1rem; font-family: inherit; }
+textarea { min-height: 260px; line-height: 1.5; }
+.caja { background: var(--panel); border-radius: var(--radio); padding: 18px; margin-bottom: 18px; }
+.ayuda { color: var(--suave); font-size: .9rem; }
+.migas { color: var(--suave); margin-bottom: 14px; }
+.migas a { color: var(--suave); }
+.fila { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.aviso { background: #3a2e14; border-left: 5px solid var(--ambar); padding: 12px 16px; border-radius: 10px; }
+.vacio { text-align: center; color: var(--suave); padding: 40px 10px; }

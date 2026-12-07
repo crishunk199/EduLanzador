@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block acciones %}
+<form action="/buscar" style="flex:2;min-width:220px">
+  <input type="search" name="q" value="{{ q }}" placeholder="🔎 Buscar…" autofocus>
+</form>
+{% endblock %}
+{% block contenido %}
+<div class="migas"><a href="/">🏠 Inicio</a> › Búsqueda</div>
+{% if q %}
+<p>{{ resultados|length }} resultado{{ '' if resultados|length == 1 else 's' }} para «{{ q }}»</p>
+{% endif %}
+{% if resultados %}
+<div class="rejilla">
+  {% for a in resultados %}
+  <a class="tarjeta" href="/archivo/{{ a.rel|urlencode }}">
+    <div class="icono">{{ a.icono }}</div>
+    <div class="titulo">{{ a.nombre }}</div>
+    <div class="detalle">📁 {{ a.carpeta }}</div>
+  </a>
+  {% endfor %}
+</div>
+{% elif q %}
+<div class="vacio">No se encontró nada. Prueba con otra palabra.</div>
+{% endif %}
+{% endblock %}
