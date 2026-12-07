@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.EduLanzador" parent="Theme.AppCompat.NoActionBar">
+        <item name="colorPrimary">#1F6F5C</item>
+        <item name="colorAccent">#E8A33D</item>
+        <item name="android:windowBackground">#10201C</item>
+        <item name="android:statusBarColor">#10201C</item>
+    </style>
+</resources>
